@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Calculator</title>
+<style>
+:root{--bg:#e6ecf2;--fg:#13233a;--k:#fff;--op:#2563eb;--line:#cbd5e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1626;--fg:#eaf0fb;--k:#1a2640;--line:#2a3a5a}}
+:root[data-theme=dark]{--bg:#0e1626;--fg:#eaf0fb;--k:#1a2640;--line:#2a3a5a}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 1.2rem system-ui,sans-serif;display:grid;place-items:center}
+.c{width:min(22rem,92vw);background:var(--k);border:1px solid var(--line);border-radius:20px;padding:1rem;box-shadow:0 12px 30px rgba(0,0,0,.12)}
+#d{min-height:4.5rem;text-align:right;font-size:2.2rem;word-break:break-all;padding:.6rem .4rem;display:flex;align-items:flex-end;justify-content:flex-end}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:.55rem}
+button{font:inherit;padding:1rem 0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);cursor:pointer;transition:transform .08s}
+button:active{transform:scale(.94)}button:focus-visible{outline:3px solid var(--op)}
+.o{color:var(--op);font-weight:700}.eq{background:var(--op);color:#fff;border-color:var(--op)}.z{grid-column:span 2}
+</style></head><body>
+<main class="c"><div id="d" aria-live="polite">0</div><div class="g" id="g"></div></main>
+<script>
+const K=['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='];
+let e='';const d=document.getElementById('d'),g=document.getElementById('g');
+K.forEach(k=>{const b=document.createElement('button');b.textContent=k;
+ if('C⌫%÷×−+'.includes(k))b.className='o';if(k==='=')b.className='eq';if(k==='0')b.className='z';
+ b.onclick=()=>press(k);g.appendChild(b)});
+function show(){d.textContent=e||'0'}
+function calc(){try{const s=e.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/%/g,'/100');
+ if(!/^[0-9+\-*/.() ]+$/.test(s))throw 0;const v=Function('return '+s)();if(!isFinite(v))throw 0;e=String(+v.toFixed(10))}
+ catch(x){e='';d.textContent='Error';return}show()}
+function press(k){if(k==='C')e='';else if(k==='⌫')e=e.slice(0,-1);else if(k==='=')return calc();else e+=k;show()}
+addEventListener('keydown',ev=>{const m={'*':'×','/':'÷','-':'−'},k=ev.key;
+ if(/^[0-9.+%]$/.test(k)||m[k])press(m[k]||k);else if(k==='Enter'||k==='=')press('=');
+ else if(k==='Backspace')press('⌫');else if(k==='Escape')press('C')});
+</script></body></html>
